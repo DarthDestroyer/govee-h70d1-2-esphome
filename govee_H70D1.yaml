@@ -1,0 +1,258 @@
+substitutions:
+  device_name: govee-h70d1
+  friendly_name: Govee H70D1
+  fw_version: "1.0"
+
+# ---------------------------------------------------------------------------
+# Govee H70D1 – WLAN-Modul PKM8720CM (Realtek RTL8720CM, AmebaZ2)
+#
+# Das WLAN-Modul steuert die LEDs NICHT selbst. Es schickt Befehle an den
+# LED-/BLE-Controller auf der Hauptplatine (aus Original-Firmware 1.03.08):
+#
+#   UART0  TX = PA14 (Pad "BT_TX")  RX = PA13   2 000 000 Baud 8N1
+#   Frame  55 01 LL LL LL LL TT <payload> CS
+#   0x86 an/aus | 0x87 Helligkeit 1-100 | 0x88 R G B Kelvin(BE)
+#   0x83 Govee-BLE-Pakete durchreichen (Szenen) | 0x82 Statusabfrage -> 0xC1
+#   0x64 vom Controller: per Bluetooth empfangene Pakete (Szenen mitschneiden)
+#
+# Log: UART2 (Pads TXD/RXD, 115200 Baud)
+# Download-Modus: UPDATE (PA00) + BT_TX (PA14) beim Einschalten auf 3,3 V
+# ---------------------------------------------------------------------------
+
+esphome:
+  name: "${device_name}"
+  friendly_name: "${friendly_name}"
+  name_add_mac_suffix: true
+
+rtl87xx:
+  board: generic-rtl8720cm-4mb-1712k
+
+external_components:
+  - source:
+      type: local
+      path: components/govee
+    components: [h70d1]
+
+logger:
+  level: DEBUG
+  hardware_uart: UART2
+  baud_rate: 115200
+
+light:
+  - platform: h70d1
+    id: govee_light
+    output_id: govee_out
+    name: "Licht"
+    restore_mode: RESTORE_DEFAULT_OFF
+    # Optional (Standardwerte):
+    # tx_pin: 14
+    # rx_pin: 13
+    # baud_rate: 2000000
+    # min_interval: 100ms
+    # frame_gap: 20ms
+    # sync_state: true
+    # query_on_boot: true
+    # restore_color_on_turn_on: true
+    # poll_interval: 10s
+    # answer_time: true
+    # restore_effect_on_turn_on: true
+    # Alle weiteren Szenen der Govee-Bibliothek beim Kompilieren als Effekte anlegen
+    # (Cache in .esphome/, ohne Internet mitgelieferte Liste). Optional:
+    #   include: [Aurora, 8737]   exclude: [Party]   max_age: 7d
+    govee_scenes:
+      sku: H70D1
+    effects:
+      # Eigene Auswahl mit deutschen Namen (hat Vorrang vor govee_scenes)
+      - govee_scene:
+          name: "Winter"
+          code: 8735
+          param: "SgoC////Ah8AAQEE////vf//gv//aP//AQUBAAEBZGQBAQABUAAHARkAAgL///8l//8DAQEBAAIBZGRVAQABUAAHAQ=="
+      - govee_scene:
+          name: "Schneeflocke"
+          code: 8737
+          param: "SgoEAP//ARUABAH///8CAgEAAgFkZFUBAAFQAAcB"
+      - govee_scene:
+          name: "Gletscher"
+          code: 8740
+          param: "SgoDAP//AxwAAQEDYP//Qf//o///AQIBAAEECjwBGQABNwAHARkAAgKe//96//8MAQEBAAIBAWRVAQABKAAHARkAAgKC//96//8MAQEBAAIBAWRVKAABUAAHAQ=="
+      - govee_scene:
+          name: "Let It Snow"
+          code: 18589
+          param: "SgoBAP//AhYABQIA//+j//8BAAIBAWQLAQABUAAHARsABAMAAP8A//////8IAgEAAgFkZFABAAFQAAcB"
+      - govee_scene:
+          name: "Winterdämmerung"
+          code: 12849
+          param: "AhoAAAABAgH/FAPOFBQAABQB/5kbEAD8AACAABqBAwQIAAGZAAPMChQAgBQB/7Q8AACAEQD0AA=="
+      - govee_scene:
+          name: "Sterne"
+          code: 8736
+          param: "SgoFAAD/AhYAAgEAAP8jAQUBAAEBFGQBAQABUAAHARYAAgH/4wACAQIBAAEBAWQBAQABUAAHAQ=="
+      - govee_scene:
+          name: "Polarlicht"
+          code: 11959
+          param: "ASAAAAADAAH//wCAFBQDABQDAP8ABzP/fwj+AAD3EAD8AA=="
+      - govee_scene:
+          name: "Weihnachten"
+          code: 8749
+          param: "SgoBAKgAARwAAQEDAP8AANMA/wAAAQEEAAEBZGRgAQABUAAHBA=="
+      - govee_scene:
+          name: "Weihnachten B"
+          code: 8750
+          param: "SgoBAKgAARwAAQEDAP8AANMA/wAAAQEBAAIBAWRVAQABUAAHBA=="
+      - govee_scene:
+          name: "Weihnachtsbaum"
+          code: 18552
+          param: "SgoAAP8AAhwAAQEDAP8AdP8AvP8ABQUBAAEBZGQBAQABoAAHARgABAL/////bP8IAQEACAFkZFABAAGgAAcB"
+      - govee_scene:
+          name: "Weihnachtsgeschenk"
+          code: 18554
+          param: "SgoBAP8AAScABAf/AAD/fwD//wAA/wAAAP8A//+LAP8UAgEAAQFkZFABAAFQAAcB"
+      - govee_scene:
+          name: "Adventskranz"
+          code: 12790
+          param: "BR0AAAABAAGMSAHRFBQBgBQCAP8ACP+qAACAAACAARoAAgkFAAH/sgD3FBQCgBQB////AACAAACABCAAAAAIAAH//wCAFBQD/BQD/38A//8A/wAAEAD/AACAAiAZAAABAgL/DQHbFBT/CwPdFBQAgBQB/wAAAACAAACABSMAAw4OAgJ4KQHlFBSrXgPRFBQBgBQCAP8AB/6HAACAAACAAw=="
+      - govee_scene:
+          name: "Schlitten"
+          code: 18553
+          param: "SgoB////Ah8AAwQA/wAAAAAAAAAAAAAMCAEBAAMBZGRkAQABoAAHARgABAL/////bP8GAgEAAgFkZFkBAAGgAAcB"
+      - govee_scene:
+          name: "Kerzenlicht"
+          code: 18546
+          param: "SgoF////ARMABgH/7AABAAEBZGQpAQABUAAFAQ=="
+      - govee_scene:
+          name: "Silvester"
+          code: 8752
+          param: "SgoBAP8AARwAAQEDAAD/iwD//wAAAQUBAAEBZGQBAQABUAAHAQ=="
+      - govee_scene:
+          name: "Feuerwerk"
+          code: 18547
+          param: "SgoBAP8AAicABAf/AAD/fwD//wAA/wAAAP8A//+LAP8UAQEABAFkZF0BAAFQAAcBJwAEB/8AAP9/AP//AAD/AAAA/wD//4sA/xQBAQAHAWRkXwEAAVAABwE="
+      - govee_scene:
+          name: "Regenbogen"
+          code: 22
+      - govee_scene:
+          name: "Sternschnuppen"
+          code: 38
+
+  # Die 10 Sektionen als adressierbares Licht (eigene Farben je Segment, Effekte)
+  # Ausschalten stellt die Farbe des Hauptlichts wieder her.
+  - platform: h70d1
+    type: segments
+    h70d1_id: govee_out
+    id: govee_segments
+    name: "Segmente"
+    # num_segments: 10
+    # min_interval: 200ms
+    effects:
+      # --- eigene Winter-Effekte (laufen im ESPHome, 10 Segmente) ---------
+      # Schneefall: Flocken wandern ueber die Kette und verglimmen eisblau
+      - addressable_lambda:
+          name: "Schneefall"
+          update_interval: 200ms
+          lambda: |-
+            static uint8_t flake[16];
+            const int n = it.size();
+            if (initial_run) for (int i = 0; i < 16; i++) flake[i] = 0;
+            // Flocken eine Position weiter schieben, dabei abklingen
+            for (int i = n - 1; i > 0; i--) flake[i] = flake[i - 1] * 3 / 4;
+            flake[0] = (random_uint32() % 100 < 30) ? 255 : flake[0] / 3;
+            for (int i = 0; i < n; i++) {
+              uint8_t w = flake[i];
+              it[i] = Color(10 + w * 245 / 255, 40 + w * 215 / 255, 120 + w * 135 / 255);
+            }
+      # Eisglitzern: kalter Grundton, einzelne Segmente funkeln weiss auf
+      - addressable_lambda:
+          name: "Eisglitzern"
+          update_interval: 200ms
+          lambda: |-
+            static uint8_t spark[16];
+            static uint16_t phase = 0;
+            const int n = it.size();
+            if (initial_run) { for (int i = 0; i < 16; i++) spark[i] = 0; phase = 0; }
+            phase += 3;
+            for (int i = 0; i < n; i++) {
+              spark[i] = spark[i] > 40 ? spark[i] / 2 : 0;
+              if (random_uint32() % 100 < 6) spark[i] = 255;
+              // langsam wandernder Verlauf zwischen Weissblau und Tiefblau
+              uint8_t wave = (sin((phase + i * 25) * 0.0245f) + 1.0f) * 60;
+              uint8_t s = spark[i];
+              uint8_t r = std::min(255, 20 + wave / 2 + s);
+              uint8_t g = std::min(255, 70 + wave + s);
+              uint8_t b = std::min(255, 200 + wave / 2 + s);
+              it[i] = Color(r, g, b);
+            }
+      # Tauwetter: Tropfen laufen langsam ueber die Kette, Rest bleibt kuehlweiss
+      - addressable_lambda:
+          name: "Tauwetter"
+          update_interval: 300ms
+          lambda: |-
+            static int pos = 0;
+            const int n = it.size();
+            if (initial_run) pos = 0;
+            for (int i = 0; i < n; i++) {
+              int d = (pos - i + n) % n;
+              uint8_t w = d == 0 ? 255 : (d == 1 ? 120 : (d == 2 ? 50 : 0));
+              it[i] = Color(60 + w * 195 / 255, 90 + w * 165 / 255, 140 + w * 115 / 255);
+            }
+            pos = (pos + 1) % n;
+      # --- ESPHome-Standardeffekte ----------------------------------------
+      - addressable_rainbow:
+          speed: 5
+          width: 10
+      - addressable_color_wipe:
+      - addressable_scan:
+      - addressable_twinkle:
+      - addressable_random_twinkle:
+      - addressable_fireworks:
+
+# ---------------------------------------------------------------------------
+# Eingabefelder fuer Web-Oberflaeche und Home Assistant (zum Experimentieren)
+# ---------------------------------------------------------------------------
+text:
+  # Szene per Code, z.B. 8749 (aus dem Log "Szene Code ...")
+  - platform: template
+    name: "Szene-Code"
+    id: scene_code_input
+    mode: text
+    max_length: 6
+    optimistic: true
+    restore_value: false
+    initial_value: ""
+    entity_category: config
+    on_value:
+      - lambda: |-
+          if (!x.empty()) id(govee_out).play_scene_code((uint16_t) atoi(x.c_str()));
+  # Govee-BLE-Pakete, mit Komma getrennt, z.B. "33 05 04 2d 22"
+  # (1-19 Byte je Paket werden aufgefuellt und mit Pruefsumme versehen)
+  - platform: template
+    name: "BLE-Pakete (Hex)"
+    id: ble_hex_input
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: false
+    initial_value: ""
+    entity_category: config
+    on_value:
+      - lambda: |-
+          if (!x.empty()) id(govee_out).play_hex(x);
+  # Roh-Frame: erstes Byte = Typ, Rest = Nutzdaten, z.B. "86 01"
+  - platform: template
+    name: "UART-Frame (Hex)"
+    id: frame_hex_input
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: false
+    initial_value: ""
+    entity_category: config
+    on_value:
+      - lambda: |-
+          if (!x.empty()) id(govee_out).send_hex_frame(x);
+
+button:
+  - platform: template
+    name: "Status abfragen"
+    entity_category: config
+    on_press:
+      - lambda: id(govee_out).query_status();
