@@ -54,6 +54,16 @@ Auf den Fotos könnt ihr sehen, welchen Bereich ihr freimachen müsst (Bei der S
 
 Da das Teil bei mir, nicht außen sein wird, war mir die Abdichtung egal - Ihr könntet das Gerät aber nachher ebenso mit Dichtmittel fluten wie Govee es getan hat!
 
+## Verbindung herstellen
+| Govee | Serieller Adapter |
+|---|---|
+| GND | GND |
+| RXD | TX |
+| TXD | RX |
+| 3V3 WIFI | 3V3 |
+| UPDATE | 3V3 ( Download-Modus )|
+| BT_TX | 3V3 ( Download-Modus ) |
+
 ## Erstes Flashen (seriell)
 
 ### BACKUP !!! `ltchiptool flash read rtl8720c govee_h70d1_backup.bin -d COM4`
