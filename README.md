@@ -2,6 +2,10 @@
 
 ESPHome-Komponente für die Govee H70D1 mit WLAN-Modul PKM8720CM (Realtek RTL8720CM).
 
+![Closeup](https://github.com/DarthDestroyer/govee-h70d1-2-esphome/blob/main/images/1.jpg)
+![Closeup](https://github.com/DarthDestroyer/govee-h70d1-2-esphome/blob/main/images/2.jpg)
+![Closeup](https://github.com/DarthDestroyer/govee-h70d1-2-esphome/blob/main/images/3.jpg)
+
 ## Funktionsweise
 
 Das WLAN-Modul steuert die LEDs nicht selbst. DATA1 wird vom LED-/BLE-Controller
