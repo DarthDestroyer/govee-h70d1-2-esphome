@@ -44,6 +44,16 @@ esphome/
             └── govee_h70d1.cpp
 ```
 
+## Gerät öffnen
+
+Der Kasten mit dem Button ist von der Rückseite an den äußeren Ecken und mittig auf der langen Seite geklipst.
+Ich konnte es vorsichtig mit einem Messer entlangfahren und aushebeln.
+**Seid vorsichtig, das Ding ist komplett voll mit Kleber / Dichtmittel**
+Seid auch ebenso vorsichtig, bei der Entfernung der Dichtmasse. Ich habe hier ein Kunststoff-Plektrum verwendet um die Komponenten nicht zu beschädigen.
+Auf den Fotos könnt ihr sehen, welchen Bereich ihr freimachen müsst (Bei der Suche nach dem Controller, hatte ich eine Diode abgerissen (hat sich aber wieder anlöten lassen))
+
+Da das Teil bei mir, nicht außen sein wird, war mir die Abdichtung egal - Ihr könntet das Gerät aber nachher ebenso mit Dichtmittel fluten wie Govee es getan hat!
+
 ## Erstes Flashen (seriell)
 
 ### BACKUP !!! `ltchiptool flash read rtl8720c govee_h70d1_backup.bin -d COM4`
